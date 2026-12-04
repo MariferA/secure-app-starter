@@ -1,5 +1,5 @@
-FROM node:24-alpine AS base
-RUN corepack enable && corepack prepare pnpm@10.25.0 --activate
+FROM node:26.14.0-alpine AS base
+RUN npm install --global pnpm@10.25.0
 WORKDIR /app
 FROM base AS dependencies
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./

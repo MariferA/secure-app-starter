@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Navigate, NavLink, Outlet, Route, Routes, Link, useLocation } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -29,6 +29,8 @@ import {
 } from './components/ui/select';
 import { ScrollArea } from './components/ui/scroll-area';
 import { ConfirmModal } from './components/ConfirmModal';
+import { ModeToggle } from './components/ModeToggle';
+import { LoadingState } from './components/LoadingState';
 import { useAuthConfig, useLogout, useSession } from './features/auth/queries';
 import { useIdleSession } from './features/auth/useIdleSession';
 import { useLiveSession } from './features/auth/useLiveSession';
@@ -36,6 +38,7 @@ import { useAuthStore } from './features/auth/store';
 import { endLocalSession, broadcastSession } from './features/auth/sessionState';
 import { appConfig, apiEndpoint } from './lib/config';
 import { api, ApiError } from './lib/api';
+const ComponentGallery = lazy(() => import('./features/components/ComponentGallery'));
 function Brand() {
   return (
     <Link className="brand" to="/">
@@ -89,6 +92,9 @@ function AuthPage({ register = false }: { register?: boolean }) {
         <span className="story-footer">Built for the journey ahead.</span>
       </section>
       <section className="auth-main">
+        <div className="auth-theme-toggle">
+          <ModeToggle />
+        </div>
         <div className="auth-mobile-brand">
           <Brand />
         </div>
@@ -157,6 +163,9 @@ function AuthPage({ register = false }: { register?: boolean }) {
             <ShieldCheck size={17} />
             <span>Google sign-in. Private sessions. Your own space.</span>
           </div>
+          <Button variant="ghost" asChild className="mt-5 w-full">
+            <Link to="/components">Explore the component library</Link>
+          </Button>
         </div>
         <small className="auth-bottom">{appConfig.name} · A fresh start.</small>
       </section>
@@ -168,12 +177,7 @@ function Protected() {
   const locked = useAuthStore((s) => s.isSessionLocked);
   useIdleSession(session.data, true);
   useLiveSession(session.data?.user?.googleId);
-  if (session.isPending)
-    return (
-      <div className="state-page" role="status">
-        Opening your workspace…
-      </div>
-    );
+  if (session.isPending) return <LoadingState fullPage>Opening your workspace…</LoadingState>;
   if (session.error)
     return (
       <div className="state-page">
@@ -184,12 +188,7 @@ function Protected() {
       </div>
     );
   if (!session.data?.authenticated) return <Navigate to="/login" replace />;
-  if (locked)
-    return (
-      <div className="state-page" role="status">
-        Checking your session…
-      </div>
-    );
+  if (locked) return <LoadingState fullPage>Checking your session…</LoadingState>;
   return <Layout />;
 }
 function Layout() {
@@ -217,7 +216,7 @@ function Layout() {
         <nav aria-label="Workspace">
           <NavLink to="/dashboard" end>
             <Compass />
-            Workspace
+            Dashboard
           </NavLink>
           <NavLink to="/dashboard/security">
             <ShieldCheck />
@@ -247,32 +246,35 @@ function Layout() {
               ? 'Security & audit'
               : location.pathname.endsWith('approvals')
                 ? 'Access requests'
-                : 'Home'}
+                : 'Components'}
           </span>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="profile-button">
-                <span className="avatar">{user?.name?.slice(0, 1) || 'U'}</span>
-                <span className="profile-copy">
-                  {user?.name || user?.email}
-                  <small>{user?.role === 'admin' ? 'Administrator' : 'Member'}</small>
-                </span>
-                <ChevronDown size={15} />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem asChild>
-                <Link to="/dashboard/security">
-                  <ShieldCheck />
-                  Security & audit
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setConfirm(true)}>
-                <LogOut />
-                Sign out
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <div className="flex items-center gap-3">
+            <ModeToggle />
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" className="profile-button">
+                  <span className="avatar">{user?.name?.slice(0, 1) || 'U'}</span>
+                  <span className="profile-copy">
+                    {user?.name || user?.email}
+                    <small>{user?.role === 'admin' ? 'Administrator' : 'Member'}</small>
+                  </span>
+                  <ChevronDown size={15} />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem asChild>
+                  <Link to="/dashboard/security">
+                    <ShieldCheck />
+                    Security & audit
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setConfirm(true)}>
+                  <LogOut />
+                  Sign out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </header>
         <main className="workspace-content">
           <Outlet />
@@ -298,20 +300,9 @@ function Layout() {
 }
 function Workspace() {
   return (
-    <div className="empty-workspace">
-      <div className="empty-icon">
-        <Compass size={36} />
-      </div>
-      <p className="eyebrow">Ready when you are</p>
-      <h1>A space for your next idea.</h1>
-      <p>Your workspace is ready. Build your first feature here.</p>
-      <Button variant="outline" asChild>
-        <Link to="/dashboard/security">
-          View security & audit
-          <ArrowUpRight size={17} />
-        </Link>
-      </Button>
-    </div>
+    <Suspense fallback={<LoadingState>Opening your components…</LoadingState>}>
+      <ComponentGallery />
+    </Suspense>
   );
 }
 interface AuditEvent {
@@ -625,6 +616,9 @@ function Approvals() {
 export function NotFound() {
   return (
     <main className="state-page not-found">
+      <div className="auth-theme-toggle">
+        <ModeToggle />
+      </div>
       <Brand />
       <span className="error-code">404</span>
       <h1>A little off the trail.</h1>
@@ -647,8 +641,17 @@ export function App() {
       <Route path="/" element={<Navigate to="/login" replace />} />
       <Route path="/login" element={<AuthPage />} />
       <Route path="/register" element={<AuthPage register />} />
+      <Route
+        path="/components"
+        element={
+          <Suspense fallback={<LoadingState fullPage>Opening your components…</LoadingState>}>
+            <ComponentGallery standalone />
+          </Suspense>
+        }
+      />
       <Route path="/dashboard" element={<Protected />}>
         <Route index element={<Workspace />} />
+        <Route path="components" element={<Workspace />} />
         <Route path="security" element={<Security />} />
         <Route path="approvals" element={<Approvals />} />
       </Route>

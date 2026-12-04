@@ -27,6 +27,24 @@ export default defineConfig([
     },
   },
   {
+    files: ['src/components/ui/badge.tsx'],
+    rules: {
+      'react-refresh/only-export-components': ['error', { allowExportNames: ['badgeVariants'] }],
+    },
+  },
+  {
+    files: ['src/components/ui/toggle.tsx'],
+    rules: {
+      'react-refresh/only-export-components': ['error', { allowExportNames: ['toggleVariants'] }],
+    },
+  },
+  {
+    files: ['src/components/ui/tabs.tsx'],
+    rules: {
+      'react-refresh/only-export-components': ['error', { allowExportNames: ['tabsListVariants'] }],
+    },
+  },
+  {
     files: ['**/*.{js,mjs}'],
     extends: [js.configs.recommended],
     languageOptions: { globals: globals.node },

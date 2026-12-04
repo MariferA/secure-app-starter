@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { AlertTriangle, CircleHelp } from 'lucide-react';
+import { Spinner } from './ui/spinner';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -69,7 +70,11 @@ export function ConfirmModal({
       >
         <AlertDialogHeader>
           <AlertDialogMedia
-            className={destructive ? 'bg-rose-50 text-destructive' : 'bg-secondary text-secondary-foreground'}
+            className={
+              destructive
+                ? 'bg-destructive/10 text-destructive'
+                : 'bg-secondary text-secondary-foreground'
+            }
           >
             {destructive ? <AlertTriangle aria-hidden="true" /> : <CircleHelp aria-hidden="true" />}
           </AlertDialogMedia>
@@ -77,7 +82,7 @@ export function ConfirmModal({
           <AlertDialogDescription className="leading-7">{description}</AlertDialogDescription>
         </AlertDialogHeader>
         {error && (
-          <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">
+          <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
             {error}
           </p>
         )}
@@ -93,6 +98,7 @@ export function ConfirmModal({
               if (!pending) onConfirm();
             }}
           >
+            {pending && <Spinner aria-hidden="true" />}
             {pending ? pendingLabel : confirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>

@@ -46,7 +46,7 @@ describe('public routes', () => {
   it('guards private workspace without a test login bypass', async () => {
     open('/dashboard');
     expect(await screen.findByText('Welcome back.')).toBeTruthy();
-    expect(screen.queryByText('A space for your next idea.')).toBeNull();
+    expect(screen.queryByText('A little inspiration.')).toBeNull();
   });
   it('renders the 404 page', () => {
     open('/missing-page');

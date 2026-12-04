@@ -241,13 +241,19 @@ if (
           result.theme.tertiary +
           " · Author: " +
           (result.author || "not set") +
+          "\nDescription: " +
+          result.description +
           "\nWeb: http://localhost:" +
           result.webPort +
           " · API: http://localhost:" +
           result.apiPort +
           "\nNext: cd " +
           JSON.stringify(result.target) +
-          " && pnpm install\nAdd your own Google/MongoDB settings to .env, then run pnpm dev.",
+          "\nLocal development: pnpm install --frozen-lockfile && pnpm dev" +
+          "\nDocker: pnpm docker:up" +
+          "\nComponent library: http://localhost:" +
+          result.webPort +
+          "/components\nThe homepage shows login. Configure Google and MongoDB in .env to enable sign-in.",
       );
     }
   } catch (error) {
