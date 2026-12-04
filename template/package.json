@@ -1,5 +1,5 @@
 {
-  "name": "__APP_SLUG__",
+  "name": "secure-app-template",
   "private": true,
   "version": "0.1.0",
   "packageManager": "pnpm@10.25.0",
@@ -22,12 +22,12 @@
   "devDependencies": {
     "husky": "^9.1.7",
     "prettier": "^3.9.10",
-    "eslint-config-prettier": "^10.1.8"
+    "eslint-config-prettier": "10.1.8"
   },
   "engines": {
     "node": ">=26.14 <27",
     "pnpm": ">=10.25 <11"
   },
-  "author": __APP_AUTHOR_JSON__,
-  "description": __APP_DESCRIPTION_JSON__
+  "author": "__APP_AUTHOR_JSON__",
+  "description": "__APP_DESCRIPTION_JSON__"
 }

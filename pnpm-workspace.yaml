@@ -1,0 +1,3 @@
+packages:
+  - template
+  - template/apps/*
