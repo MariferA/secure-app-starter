@@ -6,7 +6,7 @@ This guide explains how to install **Secure App Starter**, generate a new applic
 
 | Tool                | Version / purpose                                                                                    |
 | ------------------- | ---------------------------------------------------------------------------------------------------- |
-| Node.js             | 24.12 or newer within the 24.x release line                                                          |
+| Node.js             | 26.14.0 or newer within the 26.x release line                                                        |
 | pnpm                | 10.25.0 is pinned; use compatible 10.x tooling                                                       |
 | Git                 | Required to initialize each generated repository                                                     |
 | MongoDB             | Needed for authentication and persisted app data; use Atlas or a replica set supporting transactions |
@@ -14,6 +14,8 @@ This guide explains how to install **Secure App Starter**, generate a new applic
 | Docker with Compose | Optional, for the generated application's container commands                                         |
 
 Only Node.js, pnpm, and Git are needed to generate an application. Google and MongoDB credentials can be configured afterward.
+
+The repository and generated apps include `.nvmrc`. If you use nvm, run `nvm install` and `nvm use` from the project directory to select Node.js 26.14.0.
 
 Check your installed tools:
 
@@ -32,15 +34,14 @@ git clone https://github.com/YOUR_USERNAME/secure-app-starter.git
 cd secure-app-starter
 ```
 
-Enable the pinned package manager and install dependencies:
+Install the pinned package manager and dependencies:
 
 ```sh
-corepack enable
-corepack prepare pnpm@10.25.0 --activate
+npm install --global pnpm@10.25.0
 pnpm install --frozen-lockfile
 ```
 
-If your Node installation does not provide Corepack, install pnpm 10.25.0 separately, then run `pnpm install --frozen-lockfile`. You do not need to install this generator globally.
+Node.js 26 does not bundle Corepack, so install pnpm directly as shown above. You do not need to install this generator globally.
 
 This installs the **generator's** dependencies. Each app you generate has its own dependency installation step.
 
@@ -68,6 +69,19 @@ App description [A personal workspace built for your next idea.]: Plan your next
 - Invalid color inputs are rejected and asked again.
 - The app title becomes a safe lowercase directory name: `Route Planner` becomes `route-planner`.
 - Ctrl+C cancels setup before creating a project.
+
+What the settings control:
+
+| Setting         | Default / limits                                                                        | Effect                                                                                           |
+| --------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| App title       | Required; up to 80 characters, producing a slug of at most 48 characters                | Visible branding, browser title, generated folder name, and app-specific identifiers             |
+| Primary color   | `#dbe6de`; `#RGB` or `#RRGGBB`                                                          | Primary buttons and accents                                                                      |
+| Secondary color | `#244a3c`; `#RGB` or `#RRGGBB`                                                          | Supporting controls, active navigation, and the login story panel                                |
+| Tertiary color  | `#b8cbbd`; `#RGB` or `#RRGGBB`                                                          | Hover accents, highlights, and supporting UI                                                     |
+| Author          | Optional; a single line of up to 100 characters                                         | App configuration, package author fields, and HTML author metadata                               |
+| Description     | `A personal workspace built for your next idea.`; a single line of up to 240 characters | Login screen description, app configuration, package descriptions, and HTML description metadata |
+
+The generator keeps your three colors and derives supporting shades and readable foreground colors for both light and dark modes. The running app's appearance button selects Light, Dark, or System; this preference is remembered separately from the brand colors.
 
 If you already know the name:
 
@@ -136,7 +150,15 @@ pnpm dev
 
 Open the frontend URL printed by the generator, using `localhost` consistently. Port selection starts at web `5180` and API `8084`, then skips occupied ports and ports recorded in sibling apps' `.env.example` files. The assigned values are saved in the app's `.env` and `.env.example`.
 
-With blank service credentials, the local login/registration and 404 pages are available. Google sign-in stays disabled until both Google credentials and a MongoDB URI are configured. This does not create an authenticated test account.
+Generation does not start a server or open a browser. Once `pnpm dev` is running, `/` shows the login page and `/components` opens the searchable component library with live examples and usage code. With blank service credentials, the local login/registration, component library, and 404 pages are available. Google sign-in stays disabled until both Google credentials and a MongoDB URI are configured. This does not create an authenticated test account.
+
+To run the same app in Docker instead, start Docker Desktop or your Docker engine, enter the generated app directory, and run:
+
+```sh
+pnpm docker:up
+```
+
+This builds and starts the frontend and backend, waits for both health checks, and uses the same generated URLs and `.env` settings. Dependency installation happens inside the image. Choose Docker or `pnpm dev` for a given app; both use its assigned ports. After cloning a generated app onto another machine, run `pnpm setup` before Docker startup to create its local `.env` and keys.
 
 ## 6. Configure Google, MongoDB, and the administrator
 
@@ -203,9 +225,24 @@ Generated `app.config.json` records your selections:
 }
 ```
 
-The generated `apps/web/src/theme.css` contains these exact colors plus supporting shades and contrasting foreground colors. `apps/web/src/index.css` maps them to Tailwind v4 and shadcn components, including tertiary/accent utilities.
+The generated `apps/web/src/theme.css` contains these exact colors plus supporting shades and contrasting foreground colors in `:root` (light) and `.dark` (dark). `apps/web/src/index.css` maps them to Tailwind v4 and shadcn components, including tertiary/accent utilities.
 
 These shades are calculated **during generation**. To change colors later, edit `theme.css`, including related foreground colors where necessary. Editing `app.config.json` alone does not regenerate the CSS, favicon, package metadata, or HTML metadata. Keep those files consistent when editing settings manually.
+
+Use this file guide inside the generated app:
+
+| Change                                           | Files to edit                                                                                                                    |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| Visible app name and login description           | `name` and `description` in `app.config.json`                                                                                    |
+| Light and dark palette                           | Color variables in both `:root` and `.dark` in `apps/web/src/theme.css`; keep the `theme` values in `app.config.json` consistent |
+| Browser title, HTML description, and HTML author | `<title>` and `<meta>` entries in `apps/web/index.html`                                                                          |
+| Package author and description                   | Root `package.json`, `apps/api/package.json`, and `apps/web/package.json`                                                        |
+| Favicon colors                                   | `apps/web/public/favicon.svg`                                                                                                    |
+| Google, MongoDB, local URLs, and ports           | Root `.env`; update the matching service configuration when URLs change                                                          |
+
+The displayed browser title is also set from `app.config.json` when the app loads, so keep its `name` and the HTML `<title>` consistent. Author metadata is omitted from the generated HTML when you leave the author blank.
+
+After changing app configuration or metadata, restart local development. For Docker, rebuild the running app with `pnpm docker:up`. Use `pnpm format` and `pnpm check` to check your edits. Changing settings in this starter affects future generated apps; existing generated apps keep their own files.
 
 Reference: [Tailwind theme variables](https://tailwindcss.com/docs/theme).
 
@@ -234,7 +271,7 @@ pnpm docker:ps
 pnpm docker:down
 ```
 
-These use the app's own Compose project and loopback ports. MongoDB remains an externally configured service. Docker smoke checks do not configure a VPS, public domain, TLS proxy, or Google OAuth project.
+These build the frontend and backend using the app's Dockerfile, wait for both health checks, and use the app's own Compose project and loopback ports. Visit the frontend's `/components` route to try all installed shadcn components without setting up sign-in. The protected dashboard contains the same searchable component library after authentication. MongoDB remains an externally configured service. Docker smoke checks do not configure a VPS, public domain, TLS proxy, or Google OAuth project.
 
 ## 9. Should the scripts folder be committed?
 
@@ -279,8 +316,8 @@ The generator does not include a GitHub publishing step. Push the starter reposi
 
 | Problem                                | What to check                                                                                   |
 | -------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `pnpm` is not found                    | Enable Corepack or install pnpm 10.25.0, then reopen the terminal                               |
-| Wrong Node version                     | Use Node 24.x, version 24.12 or newer                                                           |
+| `pnpm` is not found                    | Install pnpm 10.25.0 with `npm install --global pnpm@10.25.0`, then reopen the terminal         |
+| Wrong Node version                     | Use Node 26.x, version 26.14.0 or newer; with nvm, run `nvm install` and `nvm use`              |
 | Destination already exists             | Choose another app title or a different parent directory; existing files are protected          |
 | Wizard is not prompting                | Run in an interactive terminal, or supply a title and flags with `--yes`                        |
 | Google sign-in needs setup             | Configure Google credentials and `MONGODB_URI` in the app's `.env`, then restart the API        |

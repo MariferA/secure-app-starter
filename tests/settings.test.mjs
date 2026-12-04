@@ -252,20 +252,19 @@ test("light, dark, vivid and matching colors retain all three values with readab
   ]) {
     const theme = getTheme(palette);
     assert.deepEqual(theme.palette, palette);
-    for (const value of Object.values(theme.colors))
-      assert.match(value, /^#[0-9a-f]{6}$/);
-    for (const role of ["primary", "secondary", "tertiary", "story"])
-      assert.ok(
-        contrastRatio(theme.colors[role], theme.colors[role + "-foreground"]) >=
-          4.5,
-        role + " text contrast",
-      );
-    assert.ok(contrastRatio(theme.colors.link, theme.colors.surface) >= 4.5);
-    assert.ok(
-      contrastRatio(theme.colors["story-accent"], theme.colors.story) >= 4.5,
-    );
-    for (const role of ["primary", "secondary", "tertiary"])
-      assert.equal(theme.colors[role], palette[role]);
+    for (const colors of [theme.colors, theme.darkColors]) {
+      for (const value of Object.values(colors))
+        assert.match(value, /^#[0-9a-f]{6}$/);
+      for (const role of ["primary", "secondary", "tertiary", "story"])
+        assert.ok(
+          contrastRatio(colors[role], colors[role + "-foreground"]) >= 4.5,
+          role + " text contrast",
+        );
+      assert.ok(contrastRatio(colors.link, colors.surface) >= 4.5);
+      assert.ok(contrastRatio(colors["story-accent"], colors.story) >= 4.5);
+      for (const role of ["primary", "secondary", "tertiary"])
+        assert.equal(colors[role], palette[role]);
+    }
   }
 });
 test("noninteractive CLI accepts settings without hanging and missing titles explain how to run", () => {

@@ -69,6 +69,10 @@ export function getTheme(input = {}) {
     foreground = foregroundFor(background);
   const muted = mix(tertiary, "#ffffff", 0.88),
     notice = mix(tertiary, "#ffffff", 0.8);
+  const darkBackground = mix(secondary, "#080c0a", 0.86),
+    darkCard = mix(secondary, "#111713", 0.82),
+    darkForeground = foregroundFor(darkBackground),
+    darkNotice = mix(tertiary, darkCard, 0.9);
   return {
     palette,
     colors: {
@@ -97,6 +101,32 @@ export function getTheme(input = {}) {
       "notice-border": mix(tertiary, foreground, 0.18),
       decoration: mix(tertiary, "#ffffff", 0.4),
     },
+    darkColors: {
+      background: darkBackground,
+      foreground: darkForeground,
+      card: darkCard,
+      primary,
+      "primary-foreground": foregroundFor(primary),
+      secondary,
+      "secondary-foreground": foregroundFor(secondary),
+      tertiary,
+      "tertiary-foreground": foregroundFor(tertiary),
+      muted: mix(tertiary, darkBackground, 0.92),
+      "muted-foreground": mix(darkForeground, darkBackground, 0.22),
+      border: mix(darkCard, darkForeground, 0.18),
+      ring: readableAccent(primary, darkBackground),
+      story: mix(secondary, "#080c0a", 0.65),
+      "story-foreground": foregroundFor(mix(secondary, "#080c0a", 0.65)),
+      "story-accent": readableAccent(tertiary, mix(secondary, "#080c0a", 0.65)),
+      "story-muted": mix(darkForeground, darkBackground, 0.2),
+      surface: darkBackground,
+      quiet: mix(darkForeground, darkBackground, 0.3),
+      link: readableAccent(primary, darkBackground),
+      notice: darkNotice,
+      "notice-foreground": foregroundFor(darkNotice),
+      "notice-border": mix(darkNotice, darkForeground, 0.2),
+      decoration: mix(tertiary, darkBackground, 0.7),
+    },
   };
 }
 export function themeCss(theme) {
@@ -105,6 +135,12 @@ export function themeCss(theme) {
     Object.entries(theme.colors)
       .map(([key, value]) => "  --theme-" + key + ": " + value + ";")
       .join("\n") +
-    "\n  --theme-surface-alpha: #ffffffb0;\n  --theme-destructive: #a63b3b;\n}\n"
+    "\n  --theme-surface-alpha: #ffffffb0;\n  --theme-destructive: #a63b3b;\n}\n\n.dark {\n" +
+    Object.entries(theme.darkColors)
+      .map(([key, value]) => "  --theme-" + key + ": " + value + ";")
+      .join("\n") +
+    "\n  --theme-surface-alpha: " +
+    theme.darkColors.card +
+    "e6;\n  --theme-destructive: #e98787;\n}\n"
   );
 }

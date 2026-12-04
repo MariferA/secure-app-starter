@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import './theme.css';
+@custom-variant dark (&:where(.dark, .dark *));
 @theme inline {
   --font-sans: 'Avenir Next', 'Segoe UI', sans-serif;
   --color-background: var(--background);
@@ -30,7 +31,8 @@
   --radius-lg: 14px;
   --radius-xl: 20px;
 }
-:root {
+:root,
+.dark {
   font-family: var(--font-sans);
   --background: var(--theme-background);
   --foreground: var(--theme-foreground);
@@ -160,6 +162,11 @@ p {
   padding: 64px 48px;
   position: relative;
   background: var(--theme-surface);
+}
+.auth-theme-toggle {
+  position: absolute;
+  top: 24px;
+  right: 24px;
 }
 .auth-form {
   width: min(100%, 365px);

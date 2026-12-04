@@ -24,7 +24,11 @@ const result = spawnSync(
     root + '.env',
     '-f',
     root + 'compose.yaml',
-    ...(action === 'up' ? ['up', '-d', '--build'] : action === 'down' ? ['down'] : ['ps']),
+    ...(action === 'up'
+      ? ['up', '-d', '--build', '--wait', '--wait-timeout', '120']
+      : action === 'down'
+        ? ['down']
+        : ['ps']),
   ],
   { cwd: root, env, stdio: 'inherit' },
 );

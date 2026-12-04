@@ -8,35 +8,55 @@ Choose an app name, three brand colors, an author, and a description. The genera
 
 ## Quick start
 
-Requirements: Node.js **24.12 or newer within 24.x**, pnpm **10.25.x or compatible 10.x**, and Git.
+Requirements: Node.js **26.14.0 or newer within 26.x**, pnpm **10.25.x or compatible 10.x**, and Git. The repository and generated apps include `.nvmrc`; with nvm, run `nvm install` and `nvm use` to select the pinned Node.js version.
 
 Replace `YOUR_USERNAME` with the GitHub account hosting this repository:
 
 ```sh
 git clone https://github.com/YOUR_USERNAME/secure-app-starter.git
 cd secure-app-starter
-corepack enable
-corepack prepare pnpm@10.25.0 --activate
+npm install --global pnpm@10.25.0
 pnpm install --frozen-lockfile
 pnpm create:app
 ```
 
-If Corepack is unavailable, install pnpm 10.25.0 first, then run the final two commands. The repository's `packageManager` field pins the pnpm version.
+Node.js 26 does not bundle Corepack, so install pnpm directly as shown above. The repository's `packageManager` field pins the pnpm version.
 
-The wizard asks for:
+The wizard asks for these settings before it creates the app:
 
-1. App title.
-2. Primary color — default `#dbe6de`.
-3. Secondary color — default `#244a3c`.
-4. Tertiary color — default `#b8cbbd`.
-5. Author name, optionally.
-6. App description.
+| Setting         | Example or default                               | Where it is used                                                                            |
+| --------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| App title       | `Route Planner`                                  | App branding and browser title; also creates the `route-planner` folder and app identifiers |
+| Primary color   | `#dbe6de`                                        | Main buttons and primary accents                                                            |
+| Secondary color | `#244a3c`                                        | Supporting controls, active navigation, and the login story panel                           |
+| Tertiary color  | `#b8cbbd`                                        | Hover accents, highlights, and supporting UI                                                |
+| Author name     | `Your Name`, or leave blank                      | App configuration, package metadata, and HTML author metadata                               |
+| App description | `A personal workspace built for your next idea.` | Login description, app configuration, package descriptions, and HTML description metadata   |
 
-Press Enter to use a default. Enter colors as `#RGB` or `#RRGGBB`. Supporting shades and readable text colors are calculated during generation.
+Press Enter to use a default. Enter colors as `#RGB` or `#RRGGBB`; quote them when supplying command flags. Supporting shades and readable text colors for both light and dark modes are calculated during generation. Choose Light, Dark, or System from the app's appearance button after startup.
+
+For the example title `Route Planner`, start the generated app with Docker:
+
+```sh
+cd ../route-planner
+pnpm docker:up
+```
+
+Or run it directly with Node.js:
+
+```sh
+cd ../route-planner
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Choose one startup method. Generation creates the app and its local keys; it does not install the app's dependencies, start services, or open a browser. Open the frontend URL printed by the generator. `/` shows login, and `/components` opens the component library immediately. Google and MongoDB configuration is needed for signing in to the protected dashboard.
 
 ## Generated application
 
 - React, TypeScript, Vite, Tailwind CSS v4, and shadcn/ui.
+- A dashboard component library with 33 reusable components, category tabs, search, live previews, and copyable usage code.
+- Light, dark, and system appearance; accessible loading spinners, skeleton placeholders, and toast notifications.
 - TanStack Query for server state and Zustand for UI state.
 - Fastify and MongoDB, with Google OAuth using state and PKCE.
 - HttpOnly cookie sessions, inactivity expiry, and session revocation.
@@ -44,7 +64,22 @@ Press Enter to use a default. Enter colors as `#RGB` or `#RRGGBB`. Supporting sh
 - Login, registration, 404, protected workspace, security, and approval screens.
 - Unique local RSA/encryption keys, separate Git history, app-specific ports, and Docker configuration.
 
-The login and 404 screens can run locally before Google and MongoDB are configured. Signing in requires the generated app's own Google OAuth credentials, database connection, and administrator configuration. See the generated app's README for the database setup and security boundaries.
+The login, component preview (`/components`), and 404 screens can run locally before Google and MongoDB are configured. Signing in requires the generated app's own Google OAuth credentials, database connection, and administrator configuration. See the generated app's README for the database setup and security boundaries.
+
+## Run the component preview in Docker
+
+From the starter repository, generate a local preview once:
+
+```sh
+mkdir -p .preview
+pnpm create:app "Component Studio" --directory .preview --yes
+cd .preview/component-studio
+pnpm docker:up
+```
+
+Docker builds the Node.js API and the nginx frontend, then waits for both health checks. Open the frontend URL printed during generation and visit `/components`. The default URLs are `http://localhost:5180/components` and `http://localhost:8084/health`; generation selects available ports if these are occupied. Run `pnpm docker:ps` for status and `pnpm docker:down` to stop the preview. On later runs, enter the existing preview directory and run `pnpm docker:up` again.
+
+The preview is an independent generated app in the ignored `.preview/` directory. Source improvements belong in `template/` so future apps receive them. Google sign-in and persisted account features require the app's own credentials; the component previews work immediately.
 
 ## Use your own colors and metadata
 
@@ -63,6 +98,8 @@ pnpm create:app "Route Planner" \
 The app is created beside the starter directory by default. `--directory` selects an existing parent directory. Existing projects are never overwritten. The generator creates a local Git repository; it does not create a GitHub repository or deploy the app.
 
 Generated settings are stored in `app.config.json`. Theme colors live in `apps/web/src/theme.css`, with Tailwind/shadcn mappings in `index.css`. Author and description also populate package and HTML metadata. The description appears on the login screen.
+
+For later changes, follow [Edit colors and app metadata](read.md#7-edit-colors-and-app-metadata). Editing `app.config.json` alone does not regenerate the theme, favicon, package metadata, or HTML metadata. Every generated app includes its own README with the same customization guidance.
 
 ## Repository structure
 

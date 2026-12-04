@@ -25,7 +25,7 @@
     "eslint-config-prettier": "^10.1.8"
   },
   "engines": {
-    "node": ">=24.12 <25",
+    "node": ">=26.14 <27",
     "pnpm": ">=10.25 <11"
   },
   "author": __APP_AUTHOR_JSON__,
