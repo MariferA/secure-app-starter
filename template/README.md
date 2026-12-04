@@ -1,3 +1,4 @@
+<!-- prettier-ignore -->
 # __APP_TITLE_MARKDOWN__
 
 A fresh React + TypeScript app with Vite, Tailwind, shadcn/ui, TanStack Query, Zustand, Fastify, and MongoDB. Includes Google sign-in, administrator-approved registration, a protected dashboard with a component library, security/audit screens, and a 404 page.
@@ -110,14 +111,14 @@ Docker uses an external MongoDB URI; no shared database, reverse proxy, TLS cert
 
 These settings were chosen in the starter's setup wizard, or supplied with `--primary`, `--secondary`, `--tertiary`, `--author`, and `--description`. The title is the quoted app name passed to `pnpm create:app`. Pressing Enter in the wizard accepts the shown defaults; `--yes` skips prompts and uses supplied values plus defaults. Colors accept `#RGB` or `#RRGGBB`.
 
-| Setting | Where to change it in this app |
-| --- | --- |
-| Visible app name | `name` in `app.config.json` and `<title>` in `apps/web/index.html` |
-| Description | `description` in `app.config.json`, the description fields in the three package manifests, and the description `<meta>` in `apps/web/index.html` |
-| Author | `author` in `app.config.json`, the three package manifests, and the author `<meta>` in `apps/web/index.html` when present |
-| Primary, secondary, and tertiary colors | Their variables in both `:root` and `.dark` in `apps/web/src/theme.css`; keep the recorded `theme` values in `app.config.json` consistent |
-| Favicon | `apps/web/public/favicon.svg` |
-| Service credentials, ports, and URLs | Root `.env` |
+| Setting                                 | Where to change it in this app                                                                                                                   |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Visible app name                        | `name` in `app.config.json` and `<title>` in `apps/web/index.html`                                                                               |
+| Description                             | `description` in `app.config.json`, the description fields in the three package manifests, and the description `<meta>` in `apps/web/index.html` |
+| Author                                  | `author` in `app.config.json`, the three package manifests, and the author `<meta>` in `apps/web/index.html` when present                        |
+| Primary, secondary, and tertiary colors | Their variables in both `:root` and `.dark` in `apps/web/src/theme.css`; keep the recorded `theme` values in `app.config.json` consistent        |
+| Favicon                                 | `apps/web/public/favicon.svg`                                                                                                                    |
+| Service credentials, ports, and URLs    | Root `.env`                                                                                                                                      |
 
 Primary is used for main buttons and accents; secondary supports controls, active navigation, and the login story panel; tertiary supplies hover accents and highlights. Supporting colors and readable foregrounds were calculated during generation. The appearance button changes Light, Dark, or System without changing your brand settings.
 

@@ -1,0 +1,14 @@
+node_modules/
+.pnpm-store/
+.preview/
+.idea/
+.vscode/
+portfolio/
+**/pnpm-lock.yaml
+**/dist/
+**/coverage/
+**/.env
+**/.env.*
+!**/.env.example
+**/.secrets/
+**/.husky/_/

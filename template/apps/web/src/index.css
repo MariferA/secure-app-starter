@@ -33,7 +33,7 @@
 }
 :root,
 .dark {
-  font-family: var(--font-sans);
+  font-family: var(--font-sans), sans-serif;
   --background: var(--theme-background);
   --foreground: var(--theme-foreground);
   --card: var(--theme-card);

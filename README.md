@@ -124,8 +124,11 @@ secure-app-starter/
 
 ```sh
 pnpm test
+pnpm lint
 pnpm format:check
 ```
+
+Installing from the starter root also installs the template workspace dependencies so your editor can resolve its React, Tailwind, and API imports. The generator excludes those installed dependencies from new apps.
 
 Inside a generated application, run `pnpm check` for lint, formatting, tests, and builds. Google/MongoDB integration requires your own configured services; regression tests use synthetic accounts and a transactional database double.
 

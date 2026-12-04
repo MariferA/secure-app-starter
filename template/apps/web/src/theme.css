@@ -1,1 +1,58 @@
-__APP_THEME_CSS__
+/* Your three brand colors; supporting shades and readable text are derived. */
+:root {
+  --theme-background: #fdfefd;
+  --theme-foreground: #17201b;
+  --theme-card: #ffffff;
+  --theme-primary: #dbe6de;
+  --theme-primary-foreground: #17201b;
+  --theme-secondary: #244a3c;
+  --theme-secondary-foreground: #ffffff;
+  --theme-tertiary: #b8cbbd;
+  --theme-tertiary-foreground: #17201b;
+  --theme-muted: #f6f9f7;
+  --theme-muted-foreground: #515854;
+  --theme-border: #b8c2bb;
+  --theme-ring: #656f69;
+  --theme-story: #244a3c;
+  --theme-story-foreground: #ffffff;
+  --theme-story-accent: #b8cbbd;
+  --theme-story-muted: #dee4e2;
+  --theme-surface: #fefffe;
+  --theme-quiet: #686e6a;
+  --theme-link: #656f69;
+  --theme-notice: #f1f5f2;
+  --theme-notice-foreground: #17201b;
+  --theme-notice-border: #9baca0;
+  --theme-decoration: #d4e0d7;
+  --theme-surface-alpha: #ffffffb0;
+  --theme-destructive: #a63b3b;
+}
+
+.dark {
+  --theme-background: #0c1511;
+  --theme-foreground: #ffffff;
+  --theme-card: #14201a;
+  --theme-primary: #dbe6de;
+  --theme-primary-foreground: #17201b;
+  --theme-secondary: #244a3c;
+  --theme-secondary-foreground: #ffffff;
+  --theme-tertiary: #b8cbbd;
+  --theme-tertiary-foreground: #17201b;
+  --theme-muted: #1a241f;
+  --theme-muted-foreground: #cacccb;
+  --theme-border: #3e4843;
+  --theme-ring: #dbe6de;
+  --theme-story: #12221c;
+  --theme-story-foreground: #ffffff;
+  --theme-story-accent: #b8cbbd;
+  --theme-story-muted: #ced0cf;
+  --theme-surface: #0c1511;
+  --theme-quiet: #b6b9b8;
+  --theme-link: #dbe6de;
+  --theme-notice: #24312a;
+  --theme-notice-foreground: #ffffff;
+  --theme-notice-border: #505a55;
+  --theme-decoration: #404c45;
+  --theme-surface-alpha: #14201ae6;
+  --theme-destructive: #e98787;
+}

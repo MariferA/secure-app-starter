@@ -43,7 +43,7 @@ pnpm install --frozen-lockfile
 
 Node.js 26 does not bundle Corepack, so install pnpm directly as shown above. You do not need to install this generator globally.
 
-This installs the **generator's** dependencies. Each app you generate has its own dependency installation step.
+This installs the generator and template workspace dependencies, so editors can resolve the template's React, Tailwind, and API imports. Installed `node_modules` directories and the pnpm store are excluded when generating an app. Each app you generate has its own dependency installation step.
 
 ## 3. Generate an application interactively
 

@@ -14,7 +14,7 @@ export default defineConfig(({ mode }) => {
     envPrefix: [],
     define: { __APP_CONFIG__: JSON.stringify(publicConfig(env, app)) },
     resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
-    server: { host: '127.0.0.1', port: Number(env.WEB_PORT || __WEB_PORT__), strictPort: true },
-    preview: { host: '127.0.0.1', port: Number(env.WEB_PORT || __WEB_PORT__), strictPort: true },
+    server: { host: '127.0.0.1', port: Number(env.WEB_PORT || '__WEB_PORT__'), strictPort: true },
+    preview: { host: '127.0.0.1', port: Number(env.WEB_PORT || '__WEB_PORT__'), strictPort: true },
   };
 });

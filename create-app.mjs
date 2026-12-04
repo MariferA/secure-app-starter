@@ -90,12 +90,11 @@ function walk(root, prefix = "") {
   return readdirSync(path.join(root, prefix), { withFileTypes: true }).flatMap(
     (entry) => {
       const relative = path.join(prefix, entry.name);
+      if (["node_modules", ".pnpm-store"].includes(entry.name)) return [];
       if (entry.isSymbolicLink())
         throw new Error("Template symlinks are not permitted.");
       if (
-        ["node_modules", ".git", ".secrets", "dist", "coverage"].includes(
-          entry.name,
-        ) ||
+        [".git", ".secrets", "dist", "coverage"].includes(entry.name) ||
         entry.name === ".env" ||
         (entry.name.startsWith(".env.") && entry.name !== ".env.example") ||
         /\.(pem|key|tgz)$/.test(entry.name)
@@ -104,6 +103,16 @@ function walk(root, prefix = "") {
       return entry.isDirectory() ? walk(root, relative) : [relative];
     },
   );
+}
+function initializeGit(target) {
+  const result = spawnSync("git", ["init", "-b", "main"], {
+    cwd: target,
+    encoding: "utf8",
+  });
+  if (result.status !== 0)
+    throw new Error(
+      "Git initialization failed: " + (result.stderr || result.error?.message),
+    );
 }
 export async function createApp(
   title,
@@ -161,14 +170,34 @@ export async function createApp(
         __API_PORT__: String(api),
         __DB_NAME__: slug.replaceAll("-", "_"),
       };
-      content = content.replace(
-        /__(?:APP_[A-Z]+(?:_[A-Z]+)*|WEB_PORT|API_PORT|DB_NAME)__/g,
-        (token) => {
-          if (Object.hasOwn(replacements, token)) return replacements[token];
-          if (token === "__APP_CONFIG__") return token;
-          throw new Error("Unresolved template token in " + file);
-        },
-      );
+      const replaceToken = (token) => {
+        if (Object.hasOwn(replacements, token)) return replacements[token];
+        if (token === "__APP_CONFIG__") return token;
+        throw new Error("Unresolved template token in " + file);
+      };
+      if (
+        file === "app.config.json" ||
+        path.basename(file) === "package.json"
+      ) {
+        const json = JSON.parse(content, (_key, value) => {
+          if (typeof value !== "string") return value;
+          if (/^__APP_[A-Z_]+_JSON__$/.test(value))
+            return JSON.parse(replaceToken(value));
+          return value.replace(
+            /__(?:APP_[A-Z]+(?:_[A-Z]+)*|WEB_PORT|API_PORT|DB_NAME)__/g,
+            replaceToken,
+          );
+        });
+        if (file === "package.json") json.name = slug;
+        content = JSON.stringify(json, null, 2);
+      } else if (file === path.join("apps", "web", "src", "theme.css")) {
+        content = themeCss(selectedTheme);
+      } else {
+        content = content.replace(
+          /__(?:APP_[A-Z]+(?:_[A-Z]+)*|WEB_PORT|API_PORT|DB_NAME)__/g,
+          replaceToken,
+        );
+      }
       if (
         file !== "pnpm-lock.yaml" &&
         (await prettier.getFileInfo(output)).inferredParser
@@ -183,17 +212,7 @@ export async function createApp(
       });
     }
     setup(target);
-    if (git) {
-      const result = spawnSync("git", ["init", "-b", "main"], {
-        cwd: target,
-        encoding: "utf8",
-      });
-      if (result.status !== 0)
-        throw new Error(
-          "Git initialization failed: " +
-            (result.stderr || result.error?.message),
-        );
-    }
+    if (git) initializeGit(target);
     return {
       target,
       slug,
@@ -209,53 +228,56 @@ export async function createApp(
     throw error;
   }
 }
+async function runCli() {
+  let options = parseCliArgs(process.argv.slice(2));
+  if (options.help) {
+    console.log(
+      'Usage: pnpm create:app ["App Title"] [--directory /parent] [--primary "#dbe6de"] [--secondary "#244a3c"] [--tertiary "#b8cbbd"] [--author "Name"] [--description "Description"] [--yes]\nRun in a terminal for interactive setup. Use --yes to accept defaults without prompts.',
+    );
+  } else {
+    if (!options.yes && process.stdin.isTTY && process.stdout.isTTY)
+      options = await promptSettings(options, appSlug);
+    if (!options.title)
+      throw new Error(
+        'Run this command in a terminal to answer the setup prompts, or pass "App Title" with --yes.',
+      );
+    const result = await createApp(options.title, options);
+    console.log(
+      "Created " +
+        result.name +
+        " at " +
+        result.target +
+        "\nTheme: " +
+        "primary " +
+        result.theme.primary +
+        ", secondary " +
+        result.theme.secondary +
+        ", tertiary " +
+        result.theme.tertiary +
+        " · Author: " +
+        (result.author || "not set") +
+        "\nDescription: " +
+        result.description +
+        "\nWeb: http://localhost:" +
+        result.webPort +
+        " · API: http://localhost:" +
+        result.apiPort +
+        "\nNext: cd " +
+        JSON.stringify(result.target) +
+        "\nLocal development: pnpm install --frozen-lockfile && pnpm dev" +
+        "\nDocker: pnpm docker:up" +
+        "\nComponent library: http://localhost:" +
+        result.webPort +
+        "/components\nThe homepage shows login. Configure Google and MongoDB in .env to enable sign-in.",
+    );
+  }
+}
 if (
   process.argv[1] &&
   path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
   try {
-    let options = parseCliArgs(process.argv.slice(2));
-    if (options.help) {
-      console.log(
-        'Usage: pnpm create:app ["App Title"] [--directory /parent] [--primary "#dbe6de"] [--secondary "#244a3c"] [--tertiary "#b8cbbd"] [--author "Name"] [--description "Description"] [--yes]\nRun in a terminal for interactive setup. Use --yes to accept defaults without prompts.',
-      );
-    } else {
-      if (!options.yes && process.stdin.isTTY && process.stdout.isTTY)
-        options = await promptSettings(options, appSlug);
-      if (!options.title)
-        throw new Error(
-          'Run this command in a terminal to answer the setup prompts, or pass "App Title" with --yes.',
-        );
-      const result = await createApp(options.title, options);
-      console.log(
-        "Created " +
-          result.name +
-          " at " +
-          result.target +
-          "\nTheme: " +
-          "primary " +
-          result.theme.primary +
-          ", secondary " +
-          result.theme.secondary +
-          ", tertiary " +
-          result.theme.tertiary +
-          " · Author: " +
-          (result.author || "not set") +
-          "\nDescription: " +
-          result.description +
-          "\nWeb: http://localhost:" +
-          result.webPort +
-          " · API: http://localhost:" +
-          result.apiPort +
-          "\nNext: cd " +
-          JSON.stringify(result.target) +
-          "\nLocal development: pnpm install --frozen-lockfile && pnpm dev" +
-          "\nDocker: pnpm docker:up" +
-          "\nComponent library: http://localhost:" +
-          result.webPort +
-          "/components\nThe homepage shows login. Configure Google and MongoDB in .env to enable sign-in.",
-      );
-    }
+    await runCli();
   } catch (error) {
     console.error(
       error.name === "AbortError"

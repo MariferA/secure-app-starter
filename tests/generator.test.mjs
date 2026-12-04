@@ -20,6 +20,19 @@ test("safe slugs reject paths and control characters", () => {
   assert.throws(() => appSlug("bad\nname"));
   assert.throws(() => appSlug("!!!"));
 });
+test("template manifests contain valid JSON before generation", () => {
+  for (const file of [
+    "package.json",
+    "app.config.json",
+    "apps/api/package.json",
+    "apps/web/package.json",
+  ]) {
+    const manifest = JSON.parse(
+      readFileSync(new URL("../template/" + file, import.meta.url), "utf8"),
+    );
+    assert.equal(typeof manifest, "object", file);
+  }
+});
 test("new projects have isolated keys, settings and Git history; existing files are preserved", async () => {
   const directory = mkdtempSync(path.join(tmpdir(), "starter-generator-"));
   try {
@@ -44,6 +57,19 @@ test("new projects have isolated keys, settings and Git history; existing files 
     assert.equal(statSync(path.join(a.target, ".env")).mode & 0o777, 0o600);
     assert.ok(!existsSync(path.join(a.target, "apps/phone")));
     assert.ok(!existsSync(path.join(a.target, "deploy/releases")));
+    for (const app of [a, b]) {
+      const pkg = JSON.parse(
+        readFileSync(path.join(app.target, "package.json"), "utf8"),
+      );
+      assert.equal(pkg.name, app.slug);
+      assert.ok(
+        readFileSync(path.join(app.target, "README.md"), "utf8").includes(
+          "# " + app.name,
+        ),
+      );
+      for (const folder of ["", "apps/api", "apps/web"])
+        assert.ok(!existsSync(path.join(app.target, folder, "node_modules")));
+    }
     assert.equal(
       spawnSync("git", ["remote", "-v"], { cwd: a.target, encoding: "utf8" })
         .stdout,

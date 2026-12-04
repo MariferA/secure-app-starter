@@ -72,6 +72,7 @@ export const componentCatalog: ComponentExample[] = [
     'Thoughtful labels make forms easier to use.',
     Examples.LabelExample,
     'Label',
+    // language=TEXT
     '<Label htmlFor="project-name">Project name</Label>',
   ),
   example(
@@ -108,6 +109,7 @@ export const componentCatalog: ComponentExample[] = [
     'Keep your choices neatly tucked away.',
     Examples.SelectExample,
     'Select, SelectTrigger, SelectValue, SelectContent, SelectItem',
+    // language=TEXT
     '<Select defaultValue="personal">\n  <SelectTrigger aria-label="Workspace"><SelectValue /></SelectTrigger>\n  <SelectContent>\n    <SelectItem value="personal">Personal workspace</SelectItem>\n    <SelectItem value="team">Team workspace</SelectItem>\n  </SelectContent>\n</Select>',
   ),
   example(
