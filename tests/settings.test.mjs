@@ -163,7 +163,7 @@ test("generated theme, favicon and metadata share the chosen settings and preser
       slug: "field",
       author,
       description,
-      theme: { ...defaultColors },
+      theme: { primary: "#dbe6de", secondary: "#244a3c", tertiary: "#b8cbbd" },
     });
     for (const file of [
       "package.json",
@@ -218,7 +218,7 @@ test("generated theme, favicon and metadata share the chosen settings and preser
       path.join(app.target, "apps/web/public/favicon.svg"),
       "utf8",
     );
-    const selected = getTheme(defaultColors);
+    const selected = getTheme(config.theme);
     assert.ok(icon.includes(selected.colors.story));
     assert.ok(icon.includes(selected.colors["story-accent"]));
   } finally {

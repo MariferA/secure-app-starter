@@ -11,7 +11,9 @@ pnpm dev
 
 Open `http://localhost:__WEB_PORT__`. The API runs on `http://localhost:__API_PORT__`.
 
-Explore all 33 installed components at `http://localhost:__WEB_PORT__/components` before configuring sign-in. The dashboard shows the same library after authentication.
+On localhost, `/` opens `/preview` with an expanded sidebar. Preview pages use no private APIs. Visit `/login` to sign in to the protected dashboard.
+
+Explore all 33 installed components at `http://localhost:__WEB_PORT__/components` before configuring sign-in. After authentication, Home shows library shortcuts, recent activity, and active sessions. Open the full gallery at `/dashboard/components`.
 
 ## Reusable components
 
@@ -37,7 +39,7 @@ The gallery is separate from the reusable components in `apps/web/src/features/c
 
 ## Loading, notifications, and appearance
 
-Use the appearance button in the header to choose **Light**, **Dark**, or **System**. The app remembers this preference per generated app, follows system color changes in System mode, and shares updates across browser tabs. Both palettes derive readable colors from your chosen brand colors. Customize the light and `.dark` tokens in `apps/web/src/theme.css`.
+New visitors start in dark mode with locally bundled Inter. Use the appearance button in the header to choose **Light**, **Dark**, or **System**. The app remembers this preference per generated app, follows system color changes in System mode, and shares updates across browser tabs. Both palettes derive readable colors from your chosen brand colors. Customize the light and `.dark` tokens in `apps/web/src/theme.css`.
 
 `Spinner` is a reusable shadcn component; `LoadingState` combines it with accessible status text for page loading. Pending security confirmations already use the spinner. `Skeleton` is available for content placeholders. Animations respect reduced-motion preferences.
 
@@ -120,7 +122,7 @@ These settings were chosen in the starter's setup wizard, or supplied with `--pr
 | Favicon                                 | `apps/web/public/favicon.svg`                                                                                                                    |
 | Service credentials, ports, and URLs    | Root `.env`                                                                                                                                      |
 
-Primary is used for main buttons and accents; secondary supports controls, active navigation, and the login story panel; tertiary supplies hover accents and highlights. Supporting colors and readable foregrounds were calculated during generation. The appearance button changes Light, Dark, or System without changing your brand settings.
+Primary is used for main buttons and accents; secondary supports controls and the app icon; tertiary supplies hover accents and highlights. Supporting colors and readable foregrounds were calculated during generation. The appearance button changes Light, Dark, or System without changing your brand settings.
 
 Edit `apps/web/src/theme.css` to customize the colors. Tailwind v4 uses CSS theme variables; `index.css` maps those tokens to Tailwind utilities and shadcn components. The login panel, navigation, buttons, dialogs, 404 page, and favicon use your palette. Your exact hex colors are kept as `--theme-primary`, `--theme-secondary`, and `--theme-tertiary`; supporting shades and contrasting text colors are derived automatically. Changing `app.config.json` alone does not regenerate the CSS.
 

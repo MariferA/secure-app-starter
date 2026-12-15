@@ -1,17 +1,27 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Navigate, NavLink, Outlet, Route, Routes, Link, useLocation } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowUpRight,
   ChevronDown,
-  Compass,
+  House,
+  Library,
+  PanelLeft,
+  Menu,
+  ChevronsRight,
+  Clock3,
+  FileText,
+  Blocks,
+  Activity,
+  Monitor,
   LogOut,
   ShieldCheck,
   Users,
-  Mountain,
+  PanelsTopLeft,
   ArrowLeft,
   ArrowRight,
 } from 'lucide-react';
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from './components/ui/sheet';
 import { Button } from './components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from './components/ui/card';
 import {
@@ -38,11 +48,12 @@ import { useAuthStore } from './features/auth/store';
 import { endLocalSession, broadcastSession } from './features/auth/sessionState';
 import { appConfig, apiEndpoint } from './lib/config';
 import { api, ApiError } from './lib/api';
+const PageSearch = lazy(() => import('./features/search/PageSearch'));
 const ComponentGallery = lazy(() => import('./features/components/ComponentGallery'));
 function Brand() {
   return (
     <Link className="brand" to="/">
-      <Mountain size={27} aria-hidden="true" />
+      <PanelsTopLeft size={22} aria-hidden="true" />
       {appConfig.name}
     </Link>
   );
@@ -62,6 +73,7 @@ function Message({ error }: { error: unknown }) {
     </p>
   ) : null;
 }
+const localPreview = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
 function AuthPage({ register = false }: { register?: boolean }) {
   const config = useAuthConfig();
   const session = useSession();
@@ -72,35 +84,16 @@ function AuthPage({ register = false }: { register?: boolean }) {
   if (session.data?.authenticated) return <Navigate to="/dashboard" replace />;
   return (
     <main className="auth-page">
-      <section className="auth-story">
+      <header className="login-bar">
         <Brand />
-        <div className="story-copy">
-          <p className="eyebrow">A fresh perspective</p>
-          <h1>
-            A little curiosity.
-            <br />A new direction.
-          </h1>
-          <p>Make room for what comes next.</p>
-          <div className="trail-lines" aria-hidden="true">
-            <svg viewBox="0 0 560 250">
-              <path d="M-20 240C100 90 130 290 230 130S390 120 580 0" />
-              <path d="M-20 270C100 120 130 320 230 160S390 150 580 30" />
-              <path d="M-20 300C100 150 130 350 230 190S390 180 580 60" />
-            </svg>
-          </div>
-        </div>
-        <span className="story-footer">Built for the journey ahead.</span>
-      </section>
+        <ModeToggle />
+      </header>
       <section className="auth-main">
-        <div className="auth-theme-toggle">
-          <ModeToggle />
-        </div>
-        <div className="auth-mobile-brand">
-          <Brand />
-        </div>
         <div className="auth-form">
-          <p className="eyebrow">{register ? 'Your next chapter' : 'Your space, your pace'}</p>
-          <h2>{register ? 'Let’s get you started.' : 'Welcome back.'}</h2>
+          <div className="login-icon">
+            <PanelsTopLeft size={36} />
+          </div>
+          <h2>{register ? 'Request access' : 'Welcome back.'}</h2>
           <p className="muted">
             {register
               ? 'Request access with your Google account. An administrator will approve your registration.'
@@ -151,6 +144,14 @@ function AuthPage({ register = false }: { register?: boolean }) {
               restart the API.
             </p>
           )}
+          {localPreview && (
+            <Button variant="outline" asChild className="mt-3 w-full">
+              <Link to="/preview">
+                <PanelLeft />
+                Preview dashboard
+              </Link>
+            </Button>
+          )}
           <div className="auth-divider" />
           <p className="auth-switch">
             {register ? 'Already approved?' : 'New here?'}{' '}
@@ -167,7 +168,6 @@ function AuthPage({ register = false }: { register?: boolean }) {
             <Link to="/components">Explore the component library</Link>
           </Button>
         </div>
-        <small className="auth-bottom">{appConfig.name} · A fresh start.</small>
       </section>
     </main>
   );
@@ -191,13 +191,103 @@ function Protected() {
   if (locked) return <LoadingState fullPage>Checking your session…</LoadingState>;
   return <Layout />;
 }
-function Layout() {
-  const session = useSession();
-  const user = session.data?.user;
+function Layout({ preview = false }: { preview?: boolean }) {
+  const session = useSession(!preview);
+  const user = preview ? undefined : session.data?.user;
+  const base = preview ? '/preview' : '/dashboard';
   const location = useLocation();
   const logout = useLogout();
+  const [collapsed, toggle] = useState(false);
+  const [peeking, setPeeking] = useState(false);
+  const closeTimer = useRef<number | undefined>(undefined);
+  function pinSidebar(open: boolean) {
+    window.clearTimeout(closeTimer.current);
+    setPeeking(false);
+    toggle(!open);
+  }
+  function peek() {
+    if (
+      !collapsed ||
+      !window.matchMedia?.('(min-width: 761px) and (hover: hover) and (pointer: fine)').matches
+    )
+      return;
+    window.clearTimeout(closeTimer.current);
+    setPeeking(true);
+  }
+  function leave() {
+    if (!collapsed) return;
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => setPeeking(false), 180);
+  }
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  useEffect(() => {
+    const screen = window.matchMedia?.('(max-width: 760px)');
+    const reset = () => {
+      setMobileOpen(false);
+      setPeeking(false);
+    };
+    screen?.addEventListener('change', reset);
+    return () => screen?.removeEventListener('change', reset);
+  }, []);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchLoaded, setSearchLoaded] = useState(false);
+  function showSearch() {
+    setPeeking(false);
+    setMobileOpen(false);
+    setSearchLoaded(true);
+    setSearchOpen(true);
+  }
+  const pages = [
+    {
+      label: 'Home',
+      path: base,
+      icon: House,
+      description: 'Your workspace overview and shortcuts.',
+    },
+    {
+      label: 'Component library',
+      path: base + '/components',
+      icon: Library,
+      description: 'Browse live examples and copy component code.',
+    },
+    ...(preview
+      ? []
+      : [
+          {
+            label: 'Security & audit',
+            path: '/dashboard/security',
+            icon: ShieldCheck,
+            description: 'Review sign-ins, sessions and account activity.',
+          },
+        ]),
+    ...(user?.role === 'admin'
+      ? [
+          {
+            label: 'Access requests',
+            path: '/dashboard/approvals',
+            icon: Users,
+            description: 'Review registration requests and manage member access.',
+          },
+        ]
+      : []),
+  ];
+  const current = pages.find((p) => p.path === location.pathname)?.label ?? 'Home';
+  useEffect(() => {
+    function shortcut(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (!e.repeat) showSearch();
+      } else if (e.key === 'Escape' && !e.defaultPrevented) {
+        setPeeking(false);
+      }
+    }
+    window.addEventListener('keydown', shortcut);
+    return () => window.removeEventListener('keydown', shortcut);
+  }, []);
   const [confirm, setConfirm] = useState(false);
   useEffect(() => {
+    if (preview) return;
     const page = location.pathname.endsWith('/security')
       ? 'security'
       : location.pathname.endsWith('/approvals')
@@ -207,83 +297,153 @@ function Layout() {
       method: 'POST',
       body: JSON.stringify({ action: 'ui.navigation', page }),
     }).catch(() => {});
-  }, [location.pathname]);
-  return (
-    <div className="dashboard">
-      <aside className="sidebar">
+  }, [location.pathname, preview]);
+  const navigation = (mobile: boolean) => (
+    <aside
+      className="sidebar"
+      inert={!mobile && collapsed && !peeking}
+      onMouseEnter={() => window.clearTimeout(closeTimer.current)}
+      onMouseLeave={leave}
+      onKeyDown={(e) => {
+        if (!mobile && e.key === 'Escape') pinSidebar(false);
+      }}
+      id={mobile ? 'mobile-nav' : 'workspace-nav'}
+      onClick={(e) => {
+        if (e.target instanceof Element && e.target.closest('a')) {
+          if (mobile) setMobileOpen(false);
+          else setPeeking(false);
+        }
+      }}
+    >
+      <div className="side-heading">
         <Brand />
-        <div className="workspace-label">Personal workspace</div>
-        <nav aria-label="Workspace">
-          <NavLink to="/dashboard" end>
-            <Compass />
-            Dashboard
+        <button
+          aria-label={mobile ? 'Close navigation' : collapsed ? 'Pin sidebar' : 'Collapse sidebar'}
+          title={mobile ? 'Close navigation' : collapsed ? 'Pin sidebar' : 'Collapse sidebar'}
+          onClick={() => (mobile ? setMobileOpen(false) : pinSidebar(collapsed))}
+        >
+          {!mobile && collapsed ? <ChevronsRight size={18} /> : <PanelLeft size={18} />}
+        </button>
+      </div>
+      <button
+        className="page-search"
+        aria-label="Search pages"
+        aria-haspopup="dialog"
+        aria-keyshortcuts="Meta+k Control+k"
+        onClick={showSearch}
+      >
+        <span>Search pages</span>
+        <kbd>⌘K</kbd>
+      </button>
+      <nav aria-label="Workspace">
+        {pages.map(({ label, path, icon: Icon }) => (
+          <NavLink end key={path} to={path}>
+            <Icon />
+            {label}
           </NavLink>
-          <NavLink to="/dashboard/security">
-            <ShieldCheck />
-            Security & audit
-          </NavLink>
-          {user?.role === 'admin' && (
-            <NavLink to="/dashboard/approvals">
-              <Users />
-              Access requests
-            </NavLink>
-          )}
-        </nav>
-        <div className="sidebar-note">
-          <Mountain />
-          <p>
-            A fresh start.
-            <br />
-            Make it your own.
-          </p>
-        </div>
-      </aside>
+        ))}
+      </nav>
+      <div className="side-library">
+        <h2>Library</h2>
+        {sections.map((label) => (
+          <Link key={label} to={categoryPath(label, base)}>
+            <FileText size={16} />
+            {label}
+          </Link>
+        ))}
+      </div>
+      <div className="account-row">
+        {preview ? (
+          <Button variant="ghost" asChild className="w-full">
+            <Link to="/login">
+              <ArrowLeft />
+              Back to sign in
+            </Link>
+          </Button>
+        ) : (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" className="profile-button">
+                <span className="avatar">{user?.name?.slice(0, 1) || 'U'}</span>
+                <span className="profile-copy">
+                  {user?.name || user?.email}
+                  <small>{user?.role === 'admin' ? 'Administrator' : 'Member'}</small>
+                </span>
+                <ChevronDown size={15} />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem asChild>
+                <Link to="/dashboard/security">
+                  <ShieldCheck />
+                  Security & audit
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setConfirm(true)}>
+                <LogOut />
+                Sign out
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+      </div>
+    </aside>
+  );
+  return (
+    <div
+      className={
+        collapsed ? (peeking ? 'dashboard folded peeking' : 'dashboard folded') : 'dashboard'
+      }
+    >
+      {collapsed && (
+        <div onMouseEnter={peek} onMouseLeave={leave} className="sidebar-edge" aria-hidden="true" />
+      )}
+      {navigation(false)}
       <div className="workspace">
         <header className="topbar">
-          <span className="breadcrumb">
-            Workspace <span>/</span>{' '}
-            {location.pathname.endsWith('security')
-              ? 'Security & audit'
-              : location.pathname.endsWith('approvals')
-                ? 'Access requests'
-                : 'Components'}
+          <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+            <SheetTrigger asChild>
+              <button className="mobile-trigger" aria-label="Open navigation">
+                <PanelLeft size={19} />
+              </button>
+            </SheetTrigger>
+            <SheetContent
+              side="left"
+              className="mobile-drawer"
+              aria-describedby={undefined}
+              showCloseButton={false}
+            >
+              <SheetTitle className="sr-only">Workspace navigation</SheetTitle>
+              {navigation(true)}
+            </SheetContent>
+          </Sheet>
+          {collapsed && (
+            <button
+              onMouseEnter={peek}
+              onMouseLeave={leave}
+              className="desktop-trigger"
+              aria-controls="workspace-nav"
+              aria-label="Open sidebar"
+              onClick={() => pinSidebar(true)}
+            >
+              <Menu size={19} />
+            </button>
+          )}
+          <span>
+            {current}
+            {preview && ' · Local preview'}
           </span>
-          <div className="flex items-center gap-3">
-            <ModeToggle />
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" className="profile-button">
-                  <span className="avatar">{user?.name?.slice(0, 1) || 'U'}</span>
-                  <span className="profile-copy">
-                    {user?.name || user?.email}
-                    <small>{user?.role === 'admin' ? 'Administrator' : 'Member'}</small>
-                  </span>
-                  <ChevronDown size={15} />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem asChild>
-                  <Link to="/dashboard/security">
-                    <ShieldCheck />
-                    Security & audit
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => setConfirm(true)}>
-                  <LogOut />
-                  Sign out
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
+          <ModeToggle />
         </header>
         <main className="workspace-content">
           <Outlet />
         </main>
-        <footer className="workspace-footer">
-          {appConfig.name}
-          <span>Your workspace. Your next chapter.</span>
-        </footer>
       </div>
+      {searchLoaded && (
+        <Suspense fallback={null}>
+          <PageSearch base={base} pages={pages} open={searchOpen} onOpenChange={setSearchOpen} />
+        </Suspense>
+      )}
       {confirm && (
         <ConfirmModal
           title="Sign out?"
@@ -298,10 +458,141 @@ function Layout() {
     </div>
   );
 }
+const sections = ['Inputs & forms', 'Layout', 'Navigation', 'Feedback'];
+function categoryPath(label: string, base: string) {
+  return base + '/components?category=' + encodeURIComponent(label);
+}
+function Home({ preview = false }: { preview?: boolean }) {
+  const base = preview ? '/preview' : '/dashboard';
+  const { data } = useSession(!preview);
+  const user = preview ? undefined : data?.user;
+  const hour = new Date().getHours();
+  const audit = useQuery({
+    enabled: !preview,
+    queryKey: preview ? ['preview', 'events'] : ['audit', user?.googleId, 'account', null],
+    queryFn: ({ signal }) => api<{ events: AuditEvent[] }>('/audit?scope=account', { signal }),
+  });
+  const sessions = useQuery({
+    enabled: !preview,
+    queryKey: preview ? ['preview', 'sessions'] : ['sessions', user?.googleId],
+    queryFn: ({ signal }) =>
+      api<{ sessions: { current: boolean; authenticatedAt: string; idleExpiresAt: string }[] }>(
+        '/auth/sessions',
+        { signal },
+      ),
+  });
+  return (
+    <div className="home-view">
+      <h1>Good {hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'}</h1>
+      <section>
+        <h2>
+          <Blocks />
+          Component library
+        </h2>
+        <div className="shortcuts">
+          {['All components', ...sections].map((label) => (
+            <Link key={label} to={categoryPath(label, base)}>
+              <FileText />
+              <strong>{label}</strong>
+              <span>
+                <Library size={14} /> Library
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+      {preview ? (
+        <section>
+          <h2>
+            <Activity />
+            Workspace preview
+          </h2>
+          <div className="overview">
+            <div>
+              <Library size={28} />
+              <h3>Explore the library</h3>
+              <p>Try the components and copy their code into your project.</p>
+              <Link to="/preview/components">
+                Browse components <ArrowUpRight size={15} />
+              </Link>
+            </div>
+            <div>
+              <ShieldCheck size={28} />
+              <h3>Account security</h3>
+              <p>Sign in to see your recent activity and manage active sessions.</p>
+              <Link to="/login">
+                Sign in <ArrowUpRight size={15} />
+              </Link>
+            </div>
+          </div>
+        </section>
+      ) : (
+        <>
+          {' '}
+          <section>
+            <h2>
+              <Activity />
+              Recent activity
+            </h2>
+            <div className="overview">
+              <div>
+                <ShieldCheck size={28} />
+                <h3>Security & audit</h3>
+                <p>Review sign-ins and changes to your account.</p>
+                <Link to="/dashboard/security">
+                  View activity <ArrowUpRight size={15} />
+                </Link>
+              </div>
+              <div>
+                <Message error={audit.error} />
+                {audit.isPending
+                  ? 'Loading activity…'
+                  : audit.data?.events.slice(0, 3).map((e) => (
+                      <article key={e.id}>
+                        <Clock3 size={16} />
+                        <div>
+                          {e.action.replaceAll(/[._]/g, ' ')}
+                          <small>
+                            {new Date(e.createdAt).toLocaleString()} · {e.outcome}
+                          </small>
+                        </div>
+                      </article>
+                    ))}
+                {audit.data?.events.length === 0 && 'No activity yet.'}
+              </div>
+            </div>
+          </section>
+          <section>
+            <h2>
+              <Monitor />
+              Active sessions
+            </h2>
+            <div className="session-overview">
+              <Message error={sessions.error} />
+              {sessions.isPending
+                ? 'Loading sessions…'
+                : sessions.data?.sessions.map((item, i) => (
+                    <article key={i}>
+                      <Monitor size={17} />
+                      <div>
+                        {item.current ? 'This device' : 'Other session'}
+                        <small>Signed in {new Date(item.authenticatedAt).toLocaleString()}</small>
+                      </div>
+                    </article>
+                  ))}
+              {sessions.data?.sessions.length === 0 && 'No active sessions.'}
+            </div>
+          </section>
+        </>
+      )}
+    </div>
+  );
+}
 function Workspace() {
+  const location = useLocation();
   return (
     <Suspense fallback={<LoadingState>Opening your components…</LoadingState>}>
-      <ComponentGallery />
+      <ComponentGallery key={location.search} />
     </Suspense>
   );
 }
@@ -638,19 +929,29 @@ export function App() {
   }, []);
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/login" replace />} />
+      <Route path="/" element={<Navigate to={localPreview ? '/preview' : '/login'} replace />} />
+      {localPreview && (
+        <Route path="/preview" element={<Layout preview />}>
+          <Route index element={<Home preview />} />
+          <Route path="components" element={<Workspace />} />
+        </Route>
+      )}
       <Route path="/login" element={<AuthPage />} />
       <Route path="/register" element={<AuthPage register />} />
       <Route
         path="/components"
         element={
-          <Suspense fallback={<LoadingState fullPage>Opening your components…</LoadingState>}>
-            <ComponentGallery standalone />
-          </Suspense>
+          localPreview ? (
+            <Navigate to="/preview/components" replace />
+          ) : (
+            <Suspense fallback={<LoadingState fullPage>Opening your components…</LoadingState>}>
+              <ComponentGallery standalone />
+            </Suspense>
+          )
         }
       />
       <Route path="/dashboard" element={<Protected />}>
-        <Route index element={<Workspace />} />
+        <Route index element={<Home />} />
         <Route path="components" element={<Workspace />} />
         <Route path="security" element={<Security />} />
         <Route path="approvals" element={<Approvals />} />

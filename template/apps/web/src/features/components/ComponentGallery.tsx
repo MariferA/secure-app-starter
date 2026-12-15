@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Blocks, Check, Code2, Mountain, Search, X } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -13,12 +13,23 @@ import { GalleryCard } from './GalleryCard';
 import './gallery.css';
 
 export default function ComponentGallery({ standalone = false }: { standalone?: boolean }) {
-  const [category, setCategory] = useState<Category>('All components');
-  const [search, setSearch] = useState('');
-  const query = search.trim().toLowerCase();
-  const matchesSearch = componentCatalog.filter((example) =>
-    `${example.name} ${example.description} ${example.category}`.toLowerCase().includes(query),
+  const { search: params } = useLocation();
+  const requested = new URLSearchParams(params).get('category');
+  const [category, setCategory] = useState<Category>(
+    categories.find((c) => c === requested) ?? 'All components',
   );
+  const slug = new URLSearchParams(params).get('component');
+  const target = componentCatalog.find((item) => item.slug === slug);
+  const [search, setSearch] = useState(target?.name ?? '');
+  const query = search.trim().toLowerCase();
+  const matchesSearch =
+    target && search === target.name
+      ? [target]
+      : componentCatalog.filter((example) =>
+          `${example.name} ${example.description} ${example.category}`
+            .toLowerCase()
+            .includes(query),
+        );
   const visible = matchesSearch.filter(
     (example) => category === 'All components' || example.category === category,
   );
@@ -78,17 +89,21 @@ export default function ComponentGallery({ standalone = false }: { standalone?: 
           className="gallery-browser"
         >
           <div className="gallery-controls">
-            <TabsList aria-label="Component categories" className="gallery-category-tabs">
+            <TabsList
+              variant="line"
+              aria-label="Component categories"
+              className="gallery-category-tabs"
+            >
               {categories.map((item) => (
                 <TabsTrigger key={item} value={item} className="gallery-category-tab">
                   {item}
-                  <span>
+                  <Badge variant="secondary">
                     {
                       matchesSearch.filter(
                         (example) => item === 'All components' || example.category === item,
                       ).length
                     }
-                  </span>
+                  </Badge>
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -112,12 +127,11 @@ export default function ComponentGallery({ standalone = false }: { standalone?: 
               )}
             </div>
           </div>
-          <div className="gallery-results">
+          <div className={query ? 'gallery-results' : 'sr-only'}>
             <p role="status" aria-live="polite">
               {visible.length} {visible.length === 1 ? 'component' : 'components'}
-              {query ? ` matching “${search.trim()}”` : ' to make your own'}
+              {query ? ` matching “${search.trim()}”` : ''}
             </p>
-            <span>Preview. Explore. Create.</span>
           </div>
           {categories.map((item) => (
             <TabsContent key={item} value={item} className="gallery-tab-content">
@@ -140,11 +154,11 @@ export default function ComponentGallery({ standalone = false }: { standalone?: 
             </TabsContent>
           ))}
         </Tabs>
-        <p className="gallery-footnote">
-          A small collection. A starting point for something bigger.
-          <span>Built with shadcn/ui · Styled for your workspace</span>
-        </p>
       </section>
+      <footer className="gallery-footnote">
+        <span>A small collection. A starting point for something bigger.</span>
+        <span>Built with shadcn/ui · Styled for your workspace</span>
+      </footer>
     </TooltipProvider>
   );
   return standalone ? (
