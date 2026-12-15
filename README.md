@@ -25,7 +25,7 @@ Press **⌘ K** on macOS or **Ctrl K** on Windows and Linux to filter results an
 
 ### Mobile workspace
 
-<img src="portfolio/screenshots/starter-mobile.jpg" alt="Light mobile dashboard with a navigation button, scrollable category cards, and stacked workspace actions" width="300">
+![Mobile dashboard with scrollable cards and stacked actions](portfolio/screenshots/starter-mobile.jpg)
 
 ### First run
 
