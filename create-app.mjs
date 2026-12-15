@@ -147,6 +147,12 @@ export async function createApp(
     for (const file of files) {
       const output = path.join(target, file);
       mkdirSync(path.dirname(output), { recursive: true });
+      if (file.endsWith(".ttf")) {
+        writeFileSync(output, readFileSync(path.join(template, file)), {
+          flag: "wx",
+        });
+        continue;
+      }
       let content = readFileSync(path.join(template, file), "utf8");
       const replacements = {
         __APP_SLUG__: slug,
@@ -268,7 +274,7 @@ async function runCli() {
         "\nDocker: pnpm docker:up" +
         "\nComponent library: http://localhost:" +
         result.webPort +
-        "/components\nThe homepage shows login. Configure Google and MongoDB in .env to enable sign-in.",
+        "/components\nLocalhost opens the sidebar preview. Visit /login for sign-in. Configure Google and MongoDB in .env to enable sign-in.",
     );
   }
 }

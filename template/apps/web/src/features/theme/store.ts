@@ -9,9 +9,9 @@ function isTheme(value: unknown): value is Theme {
 function storedTheme(): Theme {
   try {
     const saved = localStorage.getItem(themeStorageKey);
-    return isTheme(saved) ? saved : 'system';
+    return isTheme(saved) ? saved : 'dark';
   } catch {
-    return 'system';
+    return 'dark';
   }
 }
 

@@ -27,10 +27,8 @@ git --version
 
 ## 2. Clone and install this repository
 
-Replace `YOUR_USERNAME` with the account hosting the public repository, and adjust the repository name if it differs:
-
 ```sh
-git clone https://github.com/YOUR_USERNAME/secure-app-starter.git
+git clone https://github.com/MariferA/secure-app-starter.git
 cd secure-app-starter
 ```
 
@@ -57,9 +55,9 @@ Example prompts:
 
 ```text
 App title: Route Planner
-Primary color [#dbe6de]:
-Secondary color [#244a3c]:
-Tertiary color [#b8cbbd]:
+Primary color [#2383e2]:
+Secondary color [#252525]:
+Tertiary color [#e9e9e7]:
 Author name (optional): Your Name
 App description [A personal workspace built for your next idea.]: Plan your next route.
 ```
@@ -75,9 +73,9 @@ What the settings control:
 | Setting         | Default / limits                                                                        | Effect                                                                                           |
 | --------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | App title       | Required; up to 80 characters, producing a slug of at most 48 characters                | Visible branding, browser title, generated folder name, and app-specific identifiers             |
-| Primary color   | `#dbe6de`; `#RGB` or `#RRGGBB`                                                          | Primary buttons and accents                                                                      |
-| Secondary color | `#244a3c`; `#RGB` or `#RRGGBB`                                                          | Supporting controls, active navigation, and the login story panel                                |
-| Tertiary color  | `#b8cbbd`; `#RGB` or `#RRGGBB`                                                          | Hover accents, highlights, and supporting UI                                                     |
+| Primary color   | `#2383e2`; `#RGB` or `#RRGGBB`                                                          | Primary buttons and accents                                                                      |
+| Secondary color | `#252525`; `#RGB` or `#RRGGBB`                                                          | Supporting controls and the app icon                                                             |
+| Tertiary color  | `#e9e9e7`; `#RGB` or `#RRGGBB`                                                          | Hover accents, highlights, and supporting UI                                                     |
 | Author          | Optional; a single line of up to 100 characters                                         | App configuration, package author fields, and HTML author metadata                               |
 | Description     | `A personal workspace built for your next idea.`; a single line of up to 240 characters | Login screen description, app configuration, package descriptions, and HTML description metadata |
 
@@ -107,9 +105,9 @@ Quote hex values so your shell does not treat `#` as the start of a comment:
 
 ```sh
 pnpm create:app "Route Planner" \
-  --primary "#dbe6de" \
-  --secondary "#244a3c" \
-  --tertiary "#b8cbbd" \
+  --primary "#2383e2" \
+  --secondary "#252525" \
+  --tertiary "#e9e9e7" \
   --author "Your Name" \
   --description "Plan your next route in one place." \
   --yes
@@ -218,9 +216,9 @@ Generated `app.config.json` records your selections:
   "author": "Your Name",
   "description": "Plan your next route in one place.",
   "theme": {
-    "primary": "#dbe6de",
-    "secondary": "#244a3c",
-    "tertiary": "#b8cbbd"
+    "primary": "#2383e2",
+    "secondary": "#252525",
+    "tertiary": "#e9e9e7"
   }
 }
 ```
@@ -304,11 +302,9 @@ A generated application's `.gitignore` already excludes these private/runtime/bu
 
 Publish the **starter repository root**, containing `create-app.mjs`, `settings.mjs`, `themes.mjs`, `template/`, `tests/`, and both documentation files. The template is part of the generator's source distribution; its app configuration files contain substitution markers and are rendered when you generate an app. Run application commands in the generated app, not directly inside `template/`.
 
-`README.md` is the GitHub-facing overview and links to this installation guide. Replace the example clone URL with your actual repository URL before publishing. `"private": true` in `package.json` prevents accidental package publication to npm; it does not choose GitHub repository visibility.
+`README.md` uses relative image paths. Include `portfolio/` in the repository so GitHub can display the [screenshots](portfolio/screenshots/) and [project case study](portfolio/README.md). If you fork the starter, update the clone URLs in both guides. The `"private": true` setting in `package.json` prevents accidental publication to npm. GitHub manages repository visibility separately.
 
-A concise portfolio description you can adapt:
-
-> A configurable full-stack application generator built with React, TypeScript, Fastify, and MongoDB. It scaffolds Google authentication, administrator-approved access, account audit trails, shadcn UI, and custom primary/secondary/tertiary brand colors into independent local repositories.
+To refresh the screenshots, open a generated app locally at `/preview`, `/preview/components`, and `/login`. Use the page search shortcut on the dashboard and check the mobile layout at 390 × 844. Capture just the app viewport and review each image for personal data before publishing.
 
 The generator does not include a GitHub publishing step. Push the starter repository and any generated application as separate projects when you are ready.
 

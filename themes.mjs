@@ -1,7 +1,7 @@
 export const defaultColors = Object.freeze({
-  primary: "#dbe6de",
-  secondary: "#244a3c",
-  tertiary: "#b8cbbd",
+  primary: "#2383e2",
+  secondary: "#252525",
+  tertiary: "#e9e9e7",
 });
 export function normalizeHex(value, label = "Color") {
   if (
@@ -9,7 +9,7 @@ export function normalizeHex(value, label = "Color") {
     !/^#(?:[a-f0-9]{3}|[a-f0-9]{6})$/i.test(value.trim())
   )
     throw new Error(
-      label + " must be a hex color such as #dbe6de (#RGB or #RRGGBB).",
+      label + " must be a hex color such as #2383e2 (#RGB or #RRGGBB).",
     );
   const hex = value.trim().toLowerCase();
   return hex.length === 4
@@ -64,6 +64,9 @@ export function getTheme(input = {}) {
     ]),
   );
   const { primary, secondary, tertiary } = palette;
+  const standard = Object.entries(defaultColors).every(
+    ([key, value]) => palette[key] === value,
+  );
   const background = mix(primary, "#ffffff", 0.94),
     surface = mix(primary, "#ffffff", 0.98),
     foreground = foregroundFor(background);
@@ -100,6 +103,21 @@ export function getTheme(input = {}) {
       "notice-foreground": foregroundFor(notice),
       "notice-border": mix(tertiary, foreground, 0.18),
       decoration: mix(tertiary, "#ffffff", 0.4),
+      ...(standard && {
+        background: "#ffffff",
+        foreground: "#37352f",
+        surface: "#ffffff",
+        card: "#f7f7f5",
+        muted: "#efefed",
+        border: "#e6e6e4",
+        quiet: "#70706c",
+        "muted-foreground": "#64645f",
+        link: "#1869ae",
+        ring: "#2383e2",
+        notice: "#eaf4fc",
+        "notice-border": "#c6def4",
+        "notice-foreground": "#185c97",
+      }),
     },
     darkColors: {
       background: darkBackground,
@@ -126,6 +144,21 @@ export function getTheme(input = {}) {
       "notice-foreground": foregroundFor(darkNotice),
       "notice-border": mix(darkNotice, darkForeground, 0.2),
       decoration: mix(tertiary, darkBackground, 0.7),
+      ...(standard && {
+        background: "#191919",
+        foreground: "#eeeeec",
+        surface: "#191919",
+        card: "#202020",
+        muted: "#2c2c2c",
+        border: "#373737",
+        quiet: "#a2a2a2",
+        "muted-foreground": "#b7b7b7",
+        link: "#62aaf3",
+        ring: "#529cca",
+        notice: "#23384d",
+        "notice-border": "#395976",
+        "notice-foreground": "#91c6ff",
+      }),
     },
   };
 }
